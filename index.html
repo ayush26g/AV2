@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superconductivity and Meissner Effect | Virtual Labs</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --vl-orange: #ff6600;
+      --vl-blue: #2c6e91;
+      --vl-link: #1f5c87;
+      --vl-bg: #ffffff;
+      --vl-sidebar-bg: #f9fafb;
+      --vl-border: #e2e8f0;
+      --vl-text: #222222;
+      --vl-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--vl-bg);
+      color: var(--vl-text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    header {
+      display: flex;
+      align-items: center;
+      padding: 10px 20px;
+      background: #ffffff;
+      border-bottom: 4px solid var(--vl-orange);
+      gap: 18px;
+    }
+    .menu-btn {
+      font-size: 22px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #555;
+      padding: 4px 8px;
+    }
+    .vl-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vl-brand-text h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1e4d6b;
+      line-height: 1.1;
+    }
+    .vl-brand-text h1 span {
+      color: #84a93c;
+      font-weight: 400;
+    }
+    .vl-brand-text p {
+      font-size: 10px;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      padding: 14px 24px;
+      font-size: 18px;
+      color: var(--vl-link);
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .breadcrumb span {
+      color: #64748b;
+      margin: 0 6px;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: flex;
+      flex: 1;
+    }
+    aside {
+      width: 220px;
+      background: var(--vl-sidebar-bg);
+      border-right: 1px solid var(--vl-border);
+      padding: 16px 0;
+      flex-shrink: 0;
+      transition: width 0.2s ease;
+    }
+    aside.collapsed {
+      width: 0;
+      overflow: hidden;
+      padding: 0;
+      border: none;
+    }
+    aside ul { list-style: none; }
+    aside li button {
+      width: 100%;
+      text-align: left;
+      padding: 12px 24px;
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: #1e3a5f;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    aside li button:hover {
+      background: #eef2f6;
+    }
+    aside li button.active {
+      color: var(--vl-orange);
+      font-weight: 700;
+      border-left: 4px solid var(--vl-orange);
+      background: #fff7ed;
+    }
+
+    /* Content Area */
+    main {
+      flex: 1;
+      padding: 24px 36px;
+      max-width: 1250px;
+    }
+    .exp-title {
+      text-align: right;
+      font-size: 26px;
+      font-weight: 400;
+      color: var(--vl-blue);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--vl-border);
+      margin-bottom: 24px;
+    }
+
+    /* Markdown Content Styling */
+    .md-body {
+      line-height: 1.75;
+      font-size: 16px;
+      color: #2d3748;
+    }
+    .md-body h2, .md-body h3 {
+      color: var(--vl-blue);
+      margin: 20px 0 10px;
+    }
+    .md-body p { margin-bottom: 14px; }
+    .md-body ul, .md-body ol { margin: 10px 0 16px 26px; }
+    .md-body li { margin-bottom: 6px; }
+    .md-body code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+    .formula-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--vl-blue);
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-family: "Cambria Math", Georgia, serif;
+      font-size: 17px;
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: #ffffff;
+      border: 1px solid var(--vl-border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .quiz-q {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #1e293b;
+    }
+    .quiz-opt {
+      display: block;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s;
+    }
+    .quiz-opt:hover { background: #f8fafc; }
+    .quiz-opt input { margin-right: 10px; }
+    .quiz-opt.correct-opt {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+      font-weight: 600;
+    }
+    .quiz-opt.wrong-opt {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+    .explanation-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #f0f9ff;
+      border-left: 4px solid var(--vl-blue);
+      font-size: 14.5px;
+      color: #0c4a6e;
+      display: none;
+    }
+    .submit-btn {
+      background: var(--vl-blue);
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .submit-btn:hover { background: #215570; }
+    .score-banner {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      border: 1px solid #10b981;
+      color: #065f46;
+      font-weight: 600;
+      font-size: 16px;
+      display: none;
+    }
+
+    /* Simulation Frame */
+    .sim-frame {
+      width: 100%;
+      height: 760px;
+      border: 1px solid var(--vl-border);
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 768px) {
+      .workspace { flex-direction: column; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--vl-border); }
+      .exp-title { text-align: left; font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="Toggle Menu">&#9776;</button>
+    <div class="vl-brand">
+      <!-- Clean Virtual Labs Vector Emblem -->
+      <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+        <rect x="6" y="10" width="44" height="44" rx="8" stroke="#2c6e91" stroke-width="4" fill="#f0f9ff"/>
+        <path d="M24 18V28L16 42C15 44 16.5 46 19 46H37C39.5 46 41 44 40 42L32 28V18" stroke="#84a93c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="28" cy="39" r="3" fill="#ff6600"/>
+      </svg>
+      <div class="vl-brand-text">
+        <h1>Virtual <span>Labs</span></h1>
+        <p>An MoE Govt of India Initiative</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="breadcrumb">
+    Physical Sciences <span>&rsaquo;</span> Solid State Physics <span>&rsaquo;</span> Experiments
+  </div>
+
+  <div class="workspace">
+    <aside id="sidebar">
+      <ul>
+        <li><button class="nav-btn active" data-tab="aim">Aim</button></li>
+        <li><button class="nav-btn" data-tab="theory">Theory</button></li>
+        <li><button class="nav-btn" data-tab="pretest">Pretest</button></li>
+        <li><button class="nav-btn" data-tab="procedure">Procedure</button></li>
+        <li><button class="nav-btn" data-tab="simulation">Simulation</button></li>
+        <li><button class="nav-btn" data-tab="posttest">Posttest</button></li>
+        <li><button class="nav-btn" data-tab="references">References</button></li>
+        <li><button class="nav-btn" data-tab="feedback">Feedback</button></li>
+      </ul>
+    </aside>
+
+    <main>
+      <h2 class="exp-title">Superconductivity and Meissner Effect</h2>
+      <div id="content-area">Loading...</div>
+    </main>
+  </div>
+
+  <script>
+    const contentArea = document.getElementById("content-area");
+    const navButtons = document.querySelectorAll(".nav-btn");
+
+    async function loadMarkdown(filePath) {
+      try {
+        const res = await fetch(filePath);
+        if (!res.ok) throw new Error("File not found");
+        const text = await res.text();
+        contentArea.innerHTML = `<div class="md-body">${marked.parse(text)}</div>`;
+      } catch (err) {
+        contentArea.innerHTML = `<p style="color:#b91c1c;">Error loading <code>${filePath}</code>. Make sure you are running via a web server (Live Server or GitHub Pages).</p>`;
+      }
+    }
+
+    async function loadQuiz(jsonPath, title) {
+      try {
+        const res = await fetch(jsonPath);
+        const data = await res.json();
+        const questions = data.questions;
+
+        let html = `<h3 style="color:#2c6e91; margin-bottom:16px;">${title}</h3><form id="quiz-form">`;
+        questions.forEach((item, idx) => {
+          html += `<div class="quiz-card" id="q-card-${idx}">
+            <div class="quiz-q">${idx + 1}. ${item.question}</div>`;
+          for (const [key, val] of Object.entries(item.answers)) {
+            html += `<label class="quiz-opt" id="opt-${idx}-${key}">
+              <input type="radio" name="q${idx}" value="${key}" />
+              <strong>${key.toUpperCase()}.</strong> ${val}
+            </label>`;
+          }
+          html += `<div class="explanation-box" id="exp-${idx}">
+            <strong>Explanation:</strong> ${item.explanation}
+          </div></div>`;
+        });
+        html += `<button type="submit" class="submit-btn">Submit Answers</button></form>
+                 <div class="score-banner" id="score-banner"></div>`;
+
+        contentArea.innerHTML = html;
+
+        document.getElementById("quiz-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          let score = 0;
+
+          questions.forEach((item, idx) => {
+            const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+            const correctKey = item.correctAnswer;
+
+            // Reset styles first
+            for (const key of Object.keys(item.answers)) {
+              const lbl = document.getElementById(`opt-${idx}-${key}`);
+              lbl.classList.remove("correct-opt", "wrong-opt");
+            }
+
+            // Highlight correct answer
+            document.getElementById(`opt-${idx}-${correctKey}`).classList.add("correct-opt");
+
+            if (selected) {
+              if (selected.value === correctKey) {
+                score++;
+              } else {
+                document.getElementById(`opt-${idx}-${selected.value}`).classList.add("wrong-opt");
+              }
+            }
+
+            // Show simple explanation
+            document.getElementById(`exp-${idx}`).style.display = "block";
+          });
+
+          const banner = document.getElementById("score-banner");
+          banner.style.display = "block";
+          banner.innerHTML = `You scored ${score} out of ${questions.length}! Scroll through each question above to review the simple explanations.`;
+          banner.scrollIntoView({ behavior: "smooth" });
+        });
+      } catch (err) {
+        contentArea.innerHTML = `<p style="color:#b91c1c;">Error loading quiz file: <code>${jsonPath}</code></p>`;
+      }
+    }
+
+    function loadSimulation() {
+      contentArea.innerHTML = `<iframe class="sim-frame" src="experiment/simulation/index.html" title="Superconductivity 2D Simulation"></iframe>`;
+    }
+
+    function loadFeedback() {
+      contentArea.innerHTML = `
+        <div class="md-body">
+          <h3>Student Feedback</h3>
+          <p>Share your experience with the <strong>Superconductivity and Meissner Effect</strong> Virtual Lab.</p>
+          <form onsubmit="event.preventDefault(); alert('Thank you! Your feedback has been recorded.'); this.reset();" style="max-width:500px; margin-top:14px;">
+            <label style="display:block; margin-bottom:6px; font-weight:600;">Your Name</label>
+            <input type="text" required style="width:100%; padding:9px; margin-bottom:12px; border:1px solid #cbd5e1; border-radius:6px;" />
+            <label style="display:block; margin-bottom:6px; font-weight:600;">Comments / Observations</label>
+            <textarea rows="4" required style="width:100%; padding:9px; margin-bottom:12px; border:1px solid #cbd5e1; border-radius:6px;"></textarea>
+            <button type="submit" class="submit-btn">Submit Feedback</button>
+          </form>
+        </div>`;
+    }
+
+    function switchTab(tab) {
+      navButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+      switch (tab) {
+        case "aim": loadMarkdown("experiment/aim.md"); break;
+        case "theory": loadMarkdown("experiment/theory.md"); break;
+        case "pretest": loadQuiz("experiment/pretest.json", "Pretest (10 Questions)"); break;
+        case "procedure": loadMarkdown("experiment/procedure.md"); break;
+        case "simulation": loadSimulation(); break;
+        case "posttest": loadQuiz("experiment/posttest.json", "Posttest (10 Questions)"); break;
+        case "references": loadMarkdown("experiment/references.md"); break;
+        case "feedback": loadFeedback(); break;
+      }
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Load Aim by default
+    switchTab("aim");
+  </script>
+</body>
+</html>

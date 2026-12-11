@@ -1,0 +1,114 @@
+{
+  "questions": [
+    {
+      "question": "In the 2D simulation, what voltage is displayed on the voltmeter when the YBCO sample is cooled to 73 K with 10 mA current flowing?",
+      "answers": {
+        "a": "10.00 mV",
+        "b": "3.20 mV",
+        "c": "0.00 mV",
+        "d": "92.00 mV"
+      },
+      "correctAnswer": "c",
+      "explanation": "Since 73 K is below Tc (92 K), the YBCO sample has zero resistance (R = 0), so by V = I × R, the voltage drop is 0.00 mV."
+    },
+    {
+      "question": "What causes the magnetic field lines to bend around the YBCO pellet below 92 K?",
+      "answers": {
+        "a": "Lossless surface screening currents induced in the superconductor",
+        "b": "Gravity pulling the field lines downward",
+        "c": "The voltmeter absorbing the magnetic field",
+        "d": "Air resistance inside the cryostat"
+      },
+      "correctAnswer": "a",
+      "explanation": "Persistent surface currents flow without resistance to produce an equal and opposite magnetic field that cancels the external field inside the pellet."
+    },
+    {
+      "question": "Which microscopic theory explains conventional low-temperature superconductivity via Cooper pairs?",
+      "answers": {
+        "a": "Bohr Theory",
+        "b": "BCS Theory (Bardeen–Cooper–Schrieffer)",
+        "c": "Drude Free Electron Theory",
+        "d": "Band Gap Theory"
+      },
+      "correctAnswer": "b",
+      "explanation": "BCS theory explains how two electrons form a bound Cooper pair mediated by lattice vibrations (phonons) and move without resistance."
+    },
+    {
+      "question": "When the YBCO sample is warmed back from 75 K to 120 K in the simulation, what happens?",
+      "answers": {
+        "a": "It stays superconducting permanently",
+        "b": "It returns to the normal resistive state and magnetic flux penetrates again",
+        "c": "The DC source burns out",
+        "d": "Tc increases to 150 K"
+      },
+      "correctAnswer": "b",
+      "explanation": "The superconducting phase transition is completely reversible: heating above Tc breaks Cooper pairs and restores normal resistance and flux penetration."
+    },
+    {
+      "question": "In the Resistance vs. Temperature (R–T) graph, what happens right at T = Tc (92 K)?",
+      "answers": {
+        "a": "Resistance shoots up to infinity",
+        "b": "Resistance drops vertically to zero",
+        "c": "Resistance reaches its maximum peak",
+        "d": "Temperature stops changing"
+      },
+      "correctAnswer": "b",
+      "explanation": "At the critical temperature Tc, the material undergoes a sharp phase transition where resistance plunges abruptly to 0 Ω."
+    },
+    {
+      "question": "What type of superconductor is YBCO (YBa₂Cu₃O₇₋δ)?",
+      "answers": {
+        "a": "Type-I elemental superconductor",
+        "b": "Type-II high-temperature cuprate superconductor",
+        "c": "Insulating ceramic at all temperatures",
+        "d": "Ferromagnetic metal"
+      },
+      "correctAnswer": "b",
+      "explanation": "YBCO is a Type-II ceramic cuprate superconductor famous for being the first material discovered to superconduct above 77 K."
+    },
+    {
+      "question": "What is the London penetration depth (λ_L)?",
+      "answers": {
+        "a": "The thickness of the cryostat glass wall",
+        "b": "The shallow surface distance to which a magnetic field decays exponentially inside a superconductor",
+        "c": "The length of the copper connecting wires",
+        "d": "The distance between the North and South magnet poles"
+      },
+      "correctAnswer": "b",
+      "explanation": "Magnetic fields do not vanish instantaneously at the boundary; they decay exponentially over a tiny surface layer called the London penetration depth (typically 10–100 nm)."
+    },
+    {
+      "question": "If the DC current source is switched OFF while the sample is at 150 K (normal state), what does the voltmeter read?",
+      "answers": {
+        "a": "0.00 mV",
+        "b": "5.00 mV",
+        "c": "15.00 mV",
+        "d": "92.00 mV"
+      },
+      "correctAnswer": "a",
+      "explanation": "Even though the sample has non-zero resistance at 150 K, Ohm's law (V = I × R) gives 0.00 mV whenever current I = 0."
+    },
+    {
+      "question": "Which pair of properties defines true superconductivity?",
+      "answers": {
+        "a": "High resistance and ferromagnetism",
+        "b": "Zero DC resistance and perfect diamagnetism (Meissner effect)",
+        "c": "Zero thermal conductivity and paramagnetism",
+        "d": "High voltage and optical transparency"
+      },
+      "correctAnswer": "b",
+      "explanation": "Both zero electrical resistance (R = 0) and active magnetic flux expulsion (B = 0) are required to define a superconductor."
+    },
+    {
+      "question": "Which real-world technology directly relies on superconducting magnets and the Meissner effect?",
+      "answers": {
+        "a": "Incandescent light bulbs",
+        "b": "MRI scanners and Maglev trains",
+        "c": "Lead-acid car batteries",
+        "d": "Mechanical wristwatches"
+      },
+      "correctAnswer": "b",
+      "explanation": "MRI machines use lossless superconducting coils for intense magnetic fields, and Maglev trains use superconducting magnetic repulsion for frictionless levitation."
+    }
+  ]
+}

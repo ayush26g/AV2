@@ -1,0 +1,250 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: #f4f7fa;
+  color: #1e293b;
+  padding: 12px;
+}
+
+.sim-container {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* Top Steps */
+.steps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #dbe4ee;
+  border-left: 4px solid #ff6600;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.step {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 500;
+}
+
+.step.active {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fdba74;
+  font-weight: 600;
+}
+
+.step.done {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Main Grid */
+.sim-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #dbe4ee;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.panel-header h3 {
+  font-size: 15.5px;
+  color: #1e4d6b;
+}
+
+.phase-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+}
+
+.phase-pill.normal {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.phase-pill.super {
+  background: #cffafe;
+  color: #0e7490;
+  border: 1px solid #06b6d4;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.dot.norm { background: #64748b; }
+.dot.sup { background: #06b6d4; }
+.line.mag {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  background: #f97316;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* Controls */
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.btn.primary { background: #2c6e91; color: #fff; }
+.btn.primary:hover { background: #1e4d6b; }
+.btn.primary.connected { background: #16a34a; }
+
+.btn.secondary { background: #e2e8f0; color: #334155; }
+.btn.secondary:hover { background: #cbd5e1; }
+
+.btn.cool { background: #0284c7; color: #fff; }
+.btn.cool:hover { background: #0369a1; }
+
+.btn.heat { background: #ea580c; color: #fff; }
+.btn.heat:hover { background: #c2410c; }
+
+.toggle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle-item input {
+  width: 16px;
+  height: 16px;
+  accent-color: #2c6e91;
+}
+
+.temp-box {
+  background: #f8fafc;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 10px;
+}
+
+.temp-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.temp-header strong {
+  color: #0284c7;
+  font-size: 16px;
+}
+
+input[type="range"] {
+  width: 100%;
+  margin-bottom: 8px;
+  accent-color: #2c6e91;
+}
+
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.readout-card {
+  background: #f8fafc;
+  border: 1px solid #dbe4ee;
+  border-radius: 6px;
+  padding: 7px 8px;
+  text-align: center;
+}
+
+.readout-card small {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.readout-card strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+@media (max-width: 900px) {
+  .sim-grid { grid-template-columns: 1fr; }
+}

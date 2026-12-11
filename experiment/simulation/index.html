@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Superconductivity & Meissner Effect Simulation</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="sim-container">
+    <!-- Top Guided Steps Banner -->
+    <div class="steps-bar">
+      <span class="step active" id="step1">1. Connect 4-probe wires</span>
+      <span class="step" id="step2">2. Turn ON DC Source (10 mA)</span>
+      <span class="step" id="step3">3. Turn ON Magnetic Field</span>
+      <span class="step" id="step4">4. Cool below T<sub>c</sub> = 92 K</span>
+      <span class="step" id="step5">5. Heat above 92 K to verify reversibility</span>
+    </div>
+
+    <div class="sim-grid">
+      <!-- Left Panel: 2D Apparatus Canvas -->
+      <div class="panel apparatus-panel">
+        <div class="panel-header">
+          <h3>2D Cryostat &amp; Four-Probe Meissner Apparatus</h3>
+          <span class="phase-pill normal" id="phase-badge">NORMAL STATE (T &gt; 92 K)</span>
+        </div>
+        <canvas id="apparatusCanvas" width="660" height="470"></canvas>
+        <div class="legend">
+          <span><i class="dot norm"></i> Normal YBCO (T &gt; 92 K)</span>
+          <span><i class="dot sup"></i> Superconducting YBCO (T &le; 92 K)</span>
+          <span><i class="line mag"></i> Magnetic Field Lines (B)</span>
+        </div>
+      </div>
+
+      <!-- Right Panel: Controls + Live Readouts + R vs T Graph -->
+      <div class="panel control-panel">
+        <div class="panel-header">
+          <h3>Controls &amp; R vs. T Characteristics</h3>
+        </div>
+
+        <div class="btn-row">
+          <button id="connectBtn" class="btn primary">Connect Wires</button>
+          <button id="resetBtn" class="btn secondary">Reset</button>
+        </div>
+
+        <div class="toggle-group">
+          <label class="toggle-item">
+            <input type="checkbox" id="dcToggle" />
+            <span>DC Current Source (10.0 mA)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="magToggle" />
+            <span>External Magnetic Field (B<sub>ext</sub>)</span>
+          </label>
+        </div>
+
+        <div class="temp-box">
+          <div class="temp-header">
+            <span>Cryostat Temperature (T):</span>
+            <strong id="tempDisplay">300 K</strong>
+          </div>
+          <input type="range" id="tempSlider" min="50" max="300" value="300" step="1" />
+          <div class="btn-row">
+            <button id="coolBtn" class="btn cool">- Decrease Temp</button>
+            <button id="heatBtn" class="btn heat">+ Increase Temp</button>
+          </div>
+        </div>
+
+        <div class="readout-grid">
+          <div class="readout-card">
+            <small>Voltmeter (V)</small>
+            <strong id="voltReadout">-- mV</strong>
+          </div>
+          <div class="readout-card">
+            <small>Resistance (R)</small>
+            <strong id="resReadout">-- &Omega;</strong>
+          </div>
+          <div class="readout-card">
+            <small>Susceptibility (&chi;)</small>
+            <strong id="chiReadout">~ 0</strong>
+          </div>
+        </div>
+
+        <div class="graph-wrapper">
+          <canvas id="graphCanvas" width="440" height="235"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/sim.js"></script>
+</body>
+</html>

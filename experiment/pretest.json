@@ -1,0 +1,114 @@
+{
+  "questions": [
+    {
+      "question": "Below the critical temperature (Tc), the DC electrical resistance of a superconductor becomes:",
+      "answers": {
+        "a": "Very high",
+        "b": "Exactly zero",
+        "c": "Equal to room temperature resistance",
+        "d": "Negative"
+      },
+      "correctAnswer": "b",
+      "explanation": "Below Tc, electrons form Cooper pairs that move through the crystal lattice without scattering, reducing DC resistance to exactly zero."
+    },
+    {
+      "question": "What is the magnetic susceptibility (χ) of an ideal superconductor in the Meissner state?",
+      "answers": {
+        "a": "-1",
+        "b": "+1",
+        "c": "0",
+        "d": "+100"
+      },
+      "correctAnswer": "a",
+      "explanation": "Because a superconductor expels all internal magnetic flux (B = 0), its magnetization M equals -H, giving χ = M/H = -1 (perfect diamagnetism)."
+    },
+    {
+      "question": "Which phenomenon proves that a superconductor is more than just a 'perfect conductor'?",
+      "answers": {
+        "a": "Ohm's Law",
+        "b": "Photoelectric Effect",
+        "c": "Meissner Effect",
+        "d": "Hall Effect"
+      },
+      "correctAnswer": "c",
+      "explanation": "A mere perfect conductor would trap pre-existing magnetic fields when cooled, whereas a superconductor actively expels them (the Meissner effect)."
+    },
+    {
+      "question": "What is the approximate critical temperature (Tc) of the high-temperature superconductor YBCO?",
+      "answers": {
+        "a": "4.2 K",
+        "b": "273 K",
+        "c": "92 K",
+        "d": "300 K"
+      },
+      "correctAnswer": "c",
+      "explanation": "Yttrium Barium Copper Oxide (YBCO) transitions into a superconductor at 92 K, which is above the 77 K boiling point of liquid nitrogen."
+    },
+    {
+      "question": "Why is the four-probe method preferred over the two-probe method for measuring superconductor resistance?",
+      "answers": {
+        "a": "It uses less wire",
+        "b": "It eliminates lead and contact resistance errors",
+        "c": "It increases the temperature of the sample",
+        "d": "It creates a stronger magnetic field"
+      },
+      "correctAnswer": "b",
+      "explanation": "Separating the current leads from the high-impedance voltmeter leads prevents wire and contact resistance from hiding the zero-resistance drop."
+    },
+    {
+      "question": "What is the net magnetic flux density (B) inside the bulk of a superconductor below Tc?",
+      "answers": {
+        "a": "B = 0",
+        "b": "B = μ₀H",
+        "c": "B = ∞",
+        "d": "B = 2H"
+      },
+      "correctAnswer": "a",
+      "explanation": "Surface screening currents generate an opposing magnetic field that completely cancels the external field inside the superconductor, making B = 0."
+    },
+    {
+      "question": "Who first discovered superconductivity in mercury in 1911?",
+      "answers": {
+        "a": "Albert Einstein",
+        "b": "Heike Kamerlingh Onnes",
+        "c": "Walther Meissner",
+        "d": "John Bardeen"
+      },
+      "correctAnswer": "b",
+      "explanation": "Heike Kamerlingh Onnes discovered superconductivity in 1911 when mercury's resistance vanished abruptly at 4.2 K."
+    },
+    {
+      "question": "Which cryogenic liquid is commonly used to cool YBCO below its critical temperature of 92 K?",
+      "answers": {
+        "a": "Liquid Nitrogen (77 K)",
+        "b": "Liquid Oxygen (120 K)",
+        "c": "Boiling Water (373 K)",
+        "d": "Liquid Mercury (234 K)"
+      },
+      "correctAnswer": "a",
+      "explanation": "Liquid nitrogen boils at 77 K, which is safely below YBCO's 92 K critical temperature and much cheaper than liquid helium (4.2 K)."
+    },
+    {
+      "question": "What happens to the superconducting state if the applied external magnetic field exceeds the critical field (Hc)?",
+      "answers": {
+        "a": "Tc doubles",
+        "b": "Superconductivity is destroyed and the material becomes normal",
+        "c": "The sample melts",
+        "d": "Resistance becomes negative"
+      },
+      "correctAnswer": "b",
+      "explanation": "A magnetic field stronger than the critical field Hc breaks Cooper pairs apart, restoring normal electrical resistance."
+    },
+    {
+      "question": "In the normal metallic state (T > Tc), how does the resistance of a material typically behave as temperature decreases?",
+      "answers": {
+        "a": "It increases exponentially",
+        "b": "It decreases roughly linearly until reaching Tc",
+        "c": "It stays constant at zero",
+        "d": "It oscillates randomly"
+      },
+      "correctAnswer": "b",
+      "explanation": "Cooling a normal metal reduces thermal lattice vibrations, causing resistance to decrease steadily until it drops abruptly to zero at Tc."
+    }
+  ]
+}

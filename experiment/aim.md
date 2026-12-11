@@ -1,0 +1,1 @@
+To study the transition of a high-temperature superconductor (YBCO) from its normal resistive state to the superconducting state below its critical temperature, and to observe **Zero Electrical Resistance** and the **Meissner Effect** (magnetic flux expulsion).
