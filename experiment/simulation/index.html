@@ -158,7 +158,7 @@
       vertical-align: middle;
     }
 
-    /* Controls — Large & Bold */
+    /* Controls */
     .btn-row {
       display: flex;
       gap: 10px;
@@ -287,7 +287,7 @@
   <div class="sim-container">
     <!-- Top Guided Steps -->
     <div class="steps-bar">
-      <span class="step active" id="step1">1. Connect 4-Probe Wires</span>
+      <span class="step active" id="step1">1. Connect Wires (I+, I-, V+, V-)</span>
       <span class="step" id="step2">2. Turn ON DC Source (10 mA)</span>
       <span class="step" id="step3">3. Turn ON Magnetic Field</span>
       <span class="step" id="step4">4. Cool Below T<sub>c</sub> = 92 K</span>
@@ -302,7 +302,7 @@
           <span class="phase-pill normal" id="phase-badge">NORMAL STATE (T &gt; 92 K)</span>
         </div>
         <canvas id="apparatusCanvas" width="660" height="470"></canvas>
-        <div class="hint-text">Tip: You can also click directly on the DC Source, Magnet Poles, or YBCO Sample in the 2D diagram!</div>
+        <div class="hint-text">Tip: Click directly on I+, I-, V+, V- jacks to connect each wire individually, or click DC Source / Magnet Poles to toggle!</div>
         <div class="legend">
           <span><i class="dot norm"></i> Normal YBCO (T &gt; 92 K)</span>
           <span><i class="dot sup"></i> Superconducting YBCO (T &le; 92 K)</span>
@@ -317,7 +317,7 @@
         </div>
 
         <div class="btn-row">
-          <button id="connectBtn" class="btn primary">Connect Wires</button>
+          <button id="connectBtn" class="btn primary">Connect All Wires</button>
           <button id="resetBtn" class="btn secondary">Reset</button>
         </div>
 
@@ -375,7 +375,12 @@
 
     const Tc = 92; // Critical Temperature in Kelvin
     let state = {
-      wiresConnected: false,
+      wires: {
+        iPlus: false,
+        iMinus: false,
+        vPlus: false,
+        vMinus: false
+      },
       dcOn: false,
       magOn: false,
       temp: 300,
@@ -396,6 +401,18 @@
     const chiReadout = document.getElementById("chiReadout");
     const phaseBadge = document.getElementById("phase-badge");
 
+    function areAllWiresConnected() {
+      return state.wires.iPlus && state.wires.iMinus && state.wires.vPlus && state.wires.vMinus;
+    }
+
+    function isCurrentLoopClosed() {
+      return state.wires.iPlus && state.wires.iMinus;
+    }
+
+    function isVoltageLoopClosed() {
+      return state.wires.vPlus && state.wires.vMinus;
+    }
+
     function isSuperconducting() {
       return state.temp <= Tc;
     }
@@ -411,8 +428,12 @@
       dcToggle.checked = state.dcOn;
       magToggle.checked = state.magOn;
 
-      connectBtn.textContent = state.wiresConnected ? "Wires Connected ✓" : "Connect Wires";
-      connectBtn.classList.toggle("connected", state.wiresConnected);
+      const allConnected = areAllWiresConnected();
+      const connectedCount = Object.values(state.wires).filter(Boolean).length;
+      connectBtn.textContent = allConnected
+        ? "All Wires Connected ✓"
+        : (connectedCount > 0 ? `Connect Remaining (${connectedCount}/4)` : "Connect All Wires");
+      connectBtn.classList.toggle("connected", allConnected);
 
       const superState = isSuperconducting();
       if (superState) state.visitedSuper = true;
@@ -428,10 +449,10 @@
       const R = getResistance(state.temp);
       const I_mA = 10.0;
 
-      if (!state.wiresConnected) {
+      if (!isVoltageLoopClosed()) {
         voltReadout.textContent = "-- mV";
         resReadout.textContent = "-- Ω";
-      } else if (!state.dcOn) {
+      } else if (!state.dcOn || !isCurrentLoopClosed()) {
         voltReadout.textContent = "0.00 mV";
         resReadout.textContent = `${R.toFixed(2)} Ω`;
       } else {
@@ -442,8 +463,8 @@
 
       chiReadout.textContent = superState ? "-1.00" : "0.00";
 
-      document.getElementById("step1").className = state.wiresConnected ? "step done" : "step active";
-      document.getElementById("step2").className = state.dcOn ? "step done" : (state.wiresConnected ? "step active" : "step");
+      document.getElementById("step1").className = allConnected ? "step done" : "step active";
+      document.getElementById("step2").className = state.dcOn ? "step done" : (allConnected ? "step active" : "step");
       document.getElementById("step3").className = state.magOn ? "step done" : (state.dcOn ? "step active" : "step");
       document.getElementById("step4").className = state.visitedSuper ? "step done" : (state.magOn ? "step active" : "step");
       document.getElementById("step5").className = (state.visitedSuper && !superState) ? "step done" : (state.visitedSuper ? "step active" : "step");
@@ -462,7 +483,7 @@
     }
 
     function drawInstrument(ctx, opts) {
-      const { x, y, w, h, title, model, lcdText, lcdColor, isOn, terminals } = opts;
+      const { x, y, w, h, title, subLabel, lcdText, lcdColor, isOn, terminals } = opts;
 
       ctx.save();
       ctx.shadowColor = "rgba(15, 23, 42, 0.16)";
@@ -499,7 +520,7 @@
 
       // Digital LCD Screen
       ctx.fillStyle = isOn ? "#06281e" : "#1e293b";
-      roundRect(ctx, x + 12, y + 42, w - 54, 48, 6);
+      roundRect(ctx, x + 12, y + 42, w - 58, 48, 6);
       ctx.fill();
       ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 1.5;
@@ -508,20 +529,31 @@
       ctx.fillStyle = isOn ? lcdColor : "#94a3b8";
       ctx.font = "bold 17px Consolas, monospace";
       ctx.textAlign = "right";
-      ctx.fillText(lcdText, x + w - 48, y + 72);
+      ctx.fillText(lcdText, x + w - 52, y + 72);
 
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "bold 11px Segoe UI, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(model, x + 14, y + 106);
+      if (subLabel) {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 11px Segoe UI, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(subLabel, x + 14, y + 106);
+      }
 
+      // Clickable Banana Jack Terminals
       terminals.forEach((t) => {
+        // Highlight ring if connected
+        if (t.connected) {
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 12, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(34, 197, 94, 0.35)";
+          ctx.fill();
+        }
+
         ctx.beginPath();
-        ctx.arc(t.x, t.y, 8, 0, Math.PI * 2);
+        ctx.arc(t.x, t.y, 8.5, 0, Math.PI * 2);
         ctx.fillStyle = t.color;
         ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = t.connected ? "#22c55e" : "#ffffff";
+        ctx.lineWidth = 2;
         ctx.stroke();
 
         ctx.beginPath();
@@ -530,9 +562,9 @@
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 11px Segoe UI, sans-serif";
+        ctx.font = "bold 12px Segoe UI, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(t.label, t.x - 12, t.y + 4);
+        ctx.fillText(t.label, t.x - 13, t.y + 4);
       });
     }
 
@@ -605,9 +637,9 @@
       appCtx.fillText("SOUTH POLE (S)", poleX + poleW / 2, 431);
 
       // Cryostat Chamber
-      const cryoX = 302;
+      const cryoX = 296;
       const cryoY = 82;
-      const cryoW = 280;
+      const cryoW = 292;
       const cryoH = 304;
 
       appCtx.fillStyle = superState ? "rgba(224, 242, 254, 0.7)" : "rgba(241, 245, 249, 0.9)";
@@ -624,22 +656,23 @@
       appCtx.textAlign = "center";
       appCtx.fillText(`Cryostat Chamber (${state.temp} K)`, cryoX + cryoW / 2, cryoY + 25);
 
-      // YBCO Sample
-      const sampW = 154;
-      const sampH = 38;
-      const sampX = cryoX + (cryoW - sampW) / 2;
+      // Small YBCO Sample Dimensions
+      const sampW = 112;
+      const sampH = 34;
+      const sampCenterX = cryoX + cryoW / 2;
+      const sampX = sampCenterX - sampW / 2;
       const sampY = cryoY + (cryoH - sampH) / 2;
       const sampCenterY = sampY + sampH / 2;
 
-      // Magnetic Field Lines
+      // Magnetic Field Lines — NEVER pass through YBCO when superconducting!
       if (state.magOn) {
         const numLines = 9;
-        const startX = poleX + 18;
-        const spacing = (poleW - 36) / (numLines - 1);
+        const startX = poleX + 16;
+        const spacing = (poleW - 32) / (numLines - 1);
 
         for (let i = 0; i < numLines; i++) {
           const lx = startX + i * spacing;
-          const distFromCenter = lx - (sampX + sampW / 2);
+          const distFromCenter = lx - sampCenterX;
 
           appCtx.save();
           appCtx.beginPath();
@@ -647,6 +680,7 @@
           appCtx.lineWidth = 2.4;
 
           if (!superState) {
+            // Normal State: Straight lines passing straight through YBCO
             appCtx.moveTo(lx, 62);
             appCtx.lineTo(lx, 406);
             appCtx.stroke();
@@ -660,15 +694,18 @@
             appCtx.closePath();
             appCtx.fill();
           } else {
-            const halfW = sampW / 2 + 16;
+            // Meissner State: Strict expulsion outside sample boundary (sampW/2 + clearance)
+            const halfW = sampW / 2;
             const side = distFromCenter >= 0 ? 1 : -1;
-            const offsetFactor = 1 - Math.min(Math.abs(distFromCenter) / halfW, 1);
-            const bulgeX = lx + side * (offsetFactor * 44 + (Math.abs(distFromCenter) < halfW ? 12 : 0));
+            const rank = Math.abs(distFromCenter) / (poleW / 2); // 0 at center, ~1 at outer edge
+            // Guarantee even center line (distFromCenter == 0) clears halfW + 16px
+            const minClearanceX = sampCenterX + side * (halfW + 16 + rank * 38);
+            const bulgeX = side > 0 ? Math.max(lx + 10, minClearanceX) : Math.min(lx - 10, minClearanceX);
 
             appCtx.moveTo(lx, 62);
-            appCtx.lineTo(lx, sampY - 46);
-            appCtx.bezierCurveTo(lx, sampY - 14, bulgeX, sampY - 14, bulgeX, sampCenterY);
-            appCtx.bezierCurveTo(bulgeX, sampY + sampH + 14, lx, sampY + sampH + 14, lx, sampY + sampH + 46);
+            appCtx.lineTo(lx, sampY - 48);
+            appCtx.bezierCurveTo(lx, sampY - 12, bulgeX, sampY - 16, bulgeX, sampCenterY);
+            appCtx.bezierCurveTo(bulgeX, sampY + sampH + 16, lx, sampY + sampH + 12, lx, sampY + sampH + 48);
             appCtx.lineTo(lx, 406);
             appCtx.stroke();
 
@@ -684,7 +721,7 @@
         }
       }
 
-      // YBCO Pellet Box
+      // Draw Small YBCO Pellet Box
       appCtx.save();
       if (superState) {
         appCtx.shadowColor = "#06b6d4";
@@ -699,24 +736,24 @@
         sampGrad.addColorStop(1, "#475569");
       }
       appCtx.fillStyle = sampGrad;
-      roundRect(appCtx, sampX, sampY, sampW, sampH, 8);
+      roundRect(appCtx, sampX, sampY, sampW, sampH, 7);
       appCtx.fill();
       appCtx.strokeStyle = superState ? "#cffafe" : "#cbd5e1";
       appCtx.lineWidth = 2;
       appCtx.stroke();
       appCtx.restore();
 
-      // Sample Label strictly inside box
+      // Sample Label cleanly inside small box
       appCtx.fillStyle = "#ffffff";
-      appCtx.font = "bold 14.5px Segoe UI, sans-serif";
+      appCtx.font = "bold 13.5px Segoe UI, sans-serif";
       appCtx.textAlign = "center";
-      appCtx.fillText("YBCO Sample", sampX + sampW / 2, sampY + 24);
+      appCtx.fillText("YBCO Sample", sampCenterX, sampY + 22);
 
-      // Superconducting Pill Badge cleanly below sample
+      // Superconducting Pill Badge below sample
       if (superState) {
-        const badgeW = 178;
+        const badgeW = 176;
         const badgeH = 24;
-        const badgeX = sampX + (sampW - badgeW) / 2;
+        const badgeX = sampCenterX - badgeW / 2;
         const badgeY = sampY + sampH + 18;
 
         appCtx.fillStyle = "#ecfeff";
@@ -728,67 +765,70 @@
 
         appCtx.fillStyle = "#0e7490";
         appCtx.font = "bold 12px Segoe UI, sans-serif";
-        appCtx.fillText("Superconducting State", sampX + sampW / 2, badgeY + 16);
+        appCtx.fillText("Superconducting State", sampCenterX, badgeY + 16);
       }
 
-      // 4-Probe Contact Pads
-      const pIPlus  = { x: sampX + 16, y: sampY };
-      const pIMinus = { x: sampX + sampW - 16, y: sampY };
-      const pVPlus  = { x: sampX + 38, y: sampY + sampH };
-      const pVMinus = { x: sampX + sampW - 38, y: sampY + sampH };
+      // 4-Probe Contact Pads on Small YBCO Sample
+      const pIPlus  = { x: sampX + 12, y: sampY };
+      const pIMinus = { x: sampX + sampW - 12, y: sampY };
+      const pVPlus  = { x: sampX + 28, y: sampY + sampH };
+      const pVMinus = { x: sampX + sampW - 28, y: sampY + sampH };
 
       [pIPlus, pIMinus, pVPlus, pVMinus].forEach((pt) => {
         appCtx.beginPath();
-        appCtx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+        appCtx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
         appCtx.fillStyle = "#facc15";
         appCtx.fill();
         appCtx.strokeStyle = "#0f172a";
-        appCtx.lineWidth = 1.5;
+        appCtx.lineWidth = 1.4;
         appCtx.stroke();
       });
 
       const dcTerms = [
-        { label: "I+", x: 206, y: 126, color: "#ef4444" },
-        { label: "I-", x: 206, y: 164, color: "#3b82f6" }
+        { key: "iPlus",  label: "I+", x: 204, y: 126, color: "#ef4444", connected: state.wires.iPlus },
+        { key: "iMinus", label: "I-", x: 204, y: 164, color: "#3b82f6", connected: state.wires.iMinus }
       ];
       const vmTerms = [
-        { label: "V+", x: 206, y: 296, color: "#10b981" },
-        { label: "V-", x: 206, y: 334, color: "#a855f7" }
+        { key: "vPlus",  label: "V+", x: 204, y: 296, color: "#10b981", connected: state.wires.vPlus },
+        { key: "vMinus", label: "V-", x: 204, y: 334, color: "#a855f7", connected: state.wires.vMinus }
       ];
 
-      if (state.wiresConnected) {
-        drawWire(appCtx, dcTerms[0].x, dcTerms[0].y, pIPlus.x, pIPlus.y, "#ef4444");
-        drawWire(appCtx, dcTerms[1].x, dcTerms[1].y, pIMinus.x, pIMinus.y, "#3b82f6");
-        drawWire(appCtx, vmTerms[0].x, vmTerms[0].y, pVPlus.x, pVPlus.y, "#10b981");
-        drawWire(appCtx, vmTerms[1].x, vmTerms[1].y, pVMinus.x, pVMinus.y, "#a855f7");
-      }
+      // Draw Individual Connected Wires
+      if (state.wires.iPlus)  drawWire(appCtx, dcTerms[0].x, dcTerms[0].y, pIPlus.x,  pIPlus.y,  "#ef4444");
+      if (state.wires.iMinus) drawWire(appCtx, dcTerms[1].x, dcTerms[1].y, pIMinus.x, pIMinus.y, "#3b82f6");
+      if (state.wires.vPlus)  drawWire(appCtx, vmTerms[0].x, vmTerms[0].y, pVPlus.x,  pVPlus.y,  "#10b981");
+      if (state.wires.vMinus) drawWire(appCtx, vmTerms[1].x, vmTerms[1].y, pVMinus.x, pVMinus.y, "#a855f7");
 
+      // DC Current Source Instrument
       drawInstrument(appCtx, {
-        x: 20,
+        x: 18,
         y: 82,
-        w: 198,
+        w: 202,
         h: 116,
         title: "DC CURRENT SOURCE",
-        model: "Click Box to Toggle ON/OFF",
+        subLabel: "Click Screen to Toggle ON/OFF",
         lcdText: state.dcOn ? "10.00 mA" : "OFF",
         lcdColor: "#4ade80",
         isOn: state.dcOn,
         terminals: dcTerms
       });
 
+      // Digital Voltmeter Instrument (No "Four-Probe Nanovoltmeter" text)
       const R = getResistance(state.temp);
-      const vmVal = (state.wiresConnected && state.dcOn) ? `${(10 * R).toFixed(2)} mV` : "0.00 mV";
+      const vmVal = (isVoltageLoopClosed() && isCurrentLoopClosed() && state.dcOn)
+        ? `${(10 * R).toFixed(2)} mV`
+        : "0.00 mV";
 
       drawInstrument(appCtx, {
-        x: 20,
+        x: 18,
         y: 252,
-        w: 198,
+        w: 202,
         h: 116,
         title: "DIGITAL VOLTMETER",
-        model: "Four-Probe Nanovoltmeter",
+        subLabel: "DC Millivoltmeter",
         lcdText: vmVal,
         lcdColor: "#38bdf8",
-        isOn: state.wiresConnected,
+        isOn: isVoltageLoopClosed(),
         terminals: vmTerms
       });
     }
@@ -859,7 +899,6 @@
       gCtx.fillText("Resistance R (Ω)", 0, 0);
       gCtx.restore();
 
-      // Dashed line at Tc = 92 K
       const tcX = mapX(Tc);
       gCtx.save();
       gCtx.setLineDash([6, 5]);
@@ -871,7 +910,6 @@
       gCtx.stroke();
       gCtx.restore();
 
-      // Clean Tc = 92 K Label positioned strictly TO THE RIGHT of dashed line
       const labelX = tcX + 8;
       const labelY = padT + 4;
       gCtx.fillStyle = "#e0f2fe";
@@ -886,7 +924,6 @@
       gCtx.textAlign = "left";
       gCtx.fillText("Tc = 92 K", labelX + 8, labelY + 15.5);
 
-      // R(T) Curve
       gCtx.strokeStyle = "#f97316";
       gCtx.lineWidth = 3;
       gCtx.beginPath();
@@ -896,7 +933,6 @@
       gCtx.lineTo(mapX(300), mapY(getResistance(300)));
       gCtx.stroke();
 
-      // Live Marker
       const curX = mapX(state.temp);
       const curY = mapY(getResistance(state.temp));
 
@@ -915,7 +951,12 @@
       requestAnimationFrame(animate);
     }
 
-    // Direct Canvas Click Interactivity!
+    // Helper for terminal hit detection
+    function isNear(x, y, tx, ty, radius = 16) {
+      return Math.hypot(x - tx, y - ty) <= radius;
+    }
+
+    // Interactive Canvas Click Handler
     appCanvas.addEventListener("click", (e) => {
       const rect = appCanvas.getBoundingClientRect();
       const scaleX = appCanvas.width / rect.width;
@@ -923,29 +964,57 @@
       const x = (e.clientX - rect.left) * scaleX;
       const y = (e.clientY - rect.top) * scaleY;
 
-      // Clicked DC Source box -> toggle DC Current
-      if (x >= 20 && x <= 218 && y >= 82 && y <= 198) {
+      // 1. Check individual terminals FIRST (I+, I-, V+, V- including label area)
+      if (isNear(x, y, 198, 126, 18)) {
+        state.wires.iPlus = !state.wires.iPlus;
+        updateUI();
+        return;
+      }
+      if (isNear(x, y, 198, 164, 18)) {
+        state.wires.iMinus = !state.wires.iMinus;
+        updateUI();
+        return;
+      }
+      if (isNear(x, y, 198, 296, 18)) {
+        state.wires.vPlus = !state.wires.vPlus;
+        updateUI();
+        return;
+      }
+      if (isNear(x, y, 198, 334, 18)) {
+        state.wires.vMinus = !state.wires.vMinus;
+        updateUI();
+        return;
+      }
+
+      // 2. Clicked DC Source LCD/body (excluding terminals) -> toggle DC Current
+      if (x >= 18 && x <= 175 && y >= 82 && y <= 198) {
         state.dcOn = !state.dcOn;
         updateUI();
+        return;
       }
-      // Clicked North or South Pole -> toggle Magnetic Field
-      else if (x >= 355 && x <= 530 && ((y >= 22 && y <= 62) || (y >= 406 && y <= 446))) {
+
+      // 3. Clicked North or South Pole -> toggle Magnetic Field
+      if (x >= 355 && x <= 530 && ((y >= 22 && y <= 62) || (y >= 406 && y <= 446))) {
         state.magOn = !state.magOn;
         updateUI();
+        return;
       }
-      // Clicked YBCO Sample -> toggle wires if disconnected, or toggle temp below/above Tc
-      else if (x >= 365 && x <= 519 && y >= 215 && y <= 253) {
-        if (!state.wiresConnected) {
-          state.wiresConnected = true;
-        } else {
-          state.temp = state.temp > Tc ? 77 : 300;
-        }
+
+      // 4. Clicked YBCO Sample -> toggle temp below/above Tc
+      if (x >= 386 && x <= 498 && y >= 217 && y <= 251) {
+        state.temp = state.temp > Tc ? 77 : 300;
         updateUI();
       }
     });
 
     connectBtn.addEventListener("click", () => {
-      state.wiresConnected = !state.wiresConnected;
+      const targetState = !areAllWiresConnected();
+      state.wires = {
+        iPlus: targetState,
+        iMinus: targetState,
+        vPlus: targetState,
+        vMinus: targetState
+      };
       updateUI();
     });
 
@@ -976,7 +1045,7 @@
 
     resetBtn.addEventListener("click", () => {
       state = {
-        wiresConnected: false,
+        wires: { iPlus: false, iMinus: false, vPlus: false, vMinus: false },
         dcOn: false,
         magOn: false,
         temp: 300,
