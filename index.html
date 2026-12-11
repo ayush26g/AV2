@@ -129,7 +129,7 @@
       padding: 24px 32px;
     }
 
-    /* CENTERED Experiment Title */
+    /* Centered Experiment Title */
     .exp-title {
       text-align: center;
       font-size: 28px;
@@ -141,7 +141,7 @@
       word-wrap: break-word;
     }
 
-    /* Markdown Content Styling */
+    /* Markdown / HTML Content Styling */
     .md-body {
       line-height: 1.8;
       font-size: 17px;
@@ -307,7 +307,7 @@
 
     async function loadMarkdown(filePath) {
       try {
-        const res = await fetch(filePath);
+        const res = await fetch(`${filePath}?v=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("File not found");
         const text = await res.text();
         contentArea.innerHTML = `<div class="md-body">${marked.parse(text)}</div>`;
@@ -318,7 +318,7 @@
 
     async function loadQuiz(jsonPath, title) {
       try {
-        const res = await fetch(jsonPath);
+        const res = await fetch(`${jsonPath}?v=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
         const questions = data.questions;
 
@@ -378,7 +378,7 @@
     }
 
     function loadSimulation() {
-      contentArea.innerHTML = `<iframe class="sim-frame" src="experiment/simulation/index.html" title="Superconductivity 2D Simulation"></iframe>`;
+      contentArea.innerHTML = `<iframe class="sim-frame" src="experiment/simulation/index.html?v=${Date.now()}" title="Superconductivity 2D Simulation"></iframe>`;
     }
 
     function loadFeedback() {
